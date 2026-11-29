@@ -164,6 +164,7 @@ A change is done when the gates pass, behaviour has a test, `CHANGELOG.md` has a
 - Never commit a full game log, personal data, credentials or generated build output.
 - Never do a large unreviewed refactor in a bug-fix change.
 
+<!-- loop:begin -->
 ## Loop
 
 The `/loop` workflow (architect → builder → reviewer) uses this profile.
@@ -191,3 +192,13 @@ The `/loop` workflow (architect → builder → reviewer) uses this profile.
 - **Merge order:** single repository, so no cross-repository ordering. Merge only after the required
   checks pass. Nightly then refreshes automatically from `main`; there is no post-merge step. A
   versioned release is a separate task and is not run as part of a spec.
+
+### Deployed environment
+
+- **Access:** `none`. This is a desktop/game build; there is no container, public URL, or browser
+  target to inspect.
+- **Candidate step:** the `windows-build` artifact, downloaded and driven in-game. This is a human
+  step that the loop cannot perform. The reviewer records it as not run, and the architect asks the
+  user for explicit acceptance before merging.
+- **Browser:** `none`.
+<!-- loop:end -->
