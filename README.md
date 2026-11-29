@@ -179,19 +179,36 @@ There is no hosted service: distribution is GitHub Releases. GitHub Actions buil
 
 ```text
 src/brake_trainer/
-  engine/          braking-point learning and cues (pure logic)
-  ui/              overlay, settings window, status line, worker
+  models.py        data types
+  outcomes.py      typed sector outcomes and their driver-facing wording
+  config.py        settings (frozen dataclass, validated, JSON)
+  settings_spec.py settings metadata: labels, ranges, tabs and defaults
+  engine/          braking-point learning and cues (pure logic: engine, passes, lines,
+                   limits, cues, state, constants)
+  timeline.py      position history and interpolated line crossings
+  fileio.py        atomic JSON writes shared by settings and learned data
   storage.py       per track + car persistence
-  telemetry.py     acevo-sdk adapter and game-exit detection
-  gamelog.py       sector splits and cuts from the game log
+  telemetry.py     acevo-sdk adapter, restart watchdog, game-exit detection
+  gamelog.py       follows the game's log for sector splits and cuts
   audio.py         generated beeps (no audio files)
-  app.py           wiring and tray icon
-tests/             suites, synthetic driver and fixtures
-scripts/           build, icon, docs and release helpers
-packaging/         PyInstaller entry point and Inno Setup script
-.github/           CI, nightly and release workflows
-docs/              guide, design, development and game data
+  hotkey.py        global pause hotkey: parse it and keep the registration in sync
+  metadata.py      app/build/save provenance for stored files
+  paths.py         per-user app, data and log folders
+  buildinfo.py     which build this is (commit or packaged identifier)
+  logsetup.py      logging: rotating file + console, verbose mode
+  controller.py    settings application and shutdown policy (no Qt)
+  app.py           wiring, tray icon
+  ui/              overlay, settings/ (window, form, diagnostics/data/about pages), status line,
+                   icon, worker thread, theme, Win32 hotkey filter
+tests/             pytest: engine scenarios, storage, config, telemetry, status line, docs
+scripts/           build_exe.py, make_icon.py, gen_settings_doc.py, release_notes.py, bump_version.py
+packaging/         PyInstaller entry point, installer script, icon
+.github/           CI, nightly and release workflows, issue and PR templates
+docs/              documentation
 ```
+
+The engine, storage and telemetry layers have no Qt dependency, so most behaviour is tested
+without a display, the game or Windows.
 
 ## Documentation
 
@@ -201,6 +218,7 @@ docs/              guide, design, development and game data
 | [Settings reference](docs/SETTINGS.md) | Every setting with defaults, ranges and effect |
 | [Design notes](docs/DESIGN.md) | Architecture and the reasoning behind the main decisions |
 | [Development](docs/DEVELOPMENT.md) | Setup, checks, architecture map, recipes and release pipeline |
+| [Roadmap](docs/ROADMAP.md) | Remaining ideas, open decisions and the next tasks |
 | [Game data and files](docs/GAME_DATA.md) | Game data, SDK quirks, log format, storage and compatibility |
 | [Security policy](SECURITY.md) | How to report a vulnerability privately |
 
@@ -213,6 +231,22 @@ docs/              guide, design, development and game data
 ### How it was built
 
 The code, tests and documentation were written by [Claude](https://www.anthropic.com/claude) over a long conversation with the maintainer, who decides what to build and play-tests it in Assetto Corsa EVO. The learning engine, settings, storage and status line are covered by automated tests; the packaged build is smoke-tested in CI. **Real game behaviour** — telemetry values, the overlay over the game, the beeps, game-exit detection and the Windows build — has only been checked by the maintainer, because the AI could not run the game or Windows. Treat this as hobby software: it may have bugs the tests do not cover, the AI can be confidently wrong, and a claim about the game in a document or comment should be checked. AI-assisted PRs are welcome with a human check; see [CONTRIBUTING.md](CONTRIBUTING.md#ai-assisted-contributions).
+
+## Credits
+
+This project would not exist without the work of others:
+
+- **[acevo-sdk](https://github.com/glebulon/acevo-sdk) by Gleb Zverinskiy** (MIT, [PyPI](https://pypi.org/project/acevo-sdk/)): the library that reads Assetto Corsa EVO's shared-memory telemetry. Every number this app uses comes through it. Thank you for making it.
+- **[Brake Trainer](https://www.overtake.gg/downloads/brake-trainer.32511/) by AugGust** (OverTake.gg, 2020): the original app for the first Assetto Corsa that learns your braking points and beeps as you approach them. This project is a from-scratch reimplementation of that idea for Assetto Corsa EVO, which has no in-game app system. **No code from it was used**; the concept, the name and the audio-cue approach are all AugGust's. If you play the original Assetto Corsa, go and use theirs.
+- **NaniTheCat** ([review](https://www.overtake.gg/downloads/brake-trainer.32511/review/317056/) on the original app): described keeping the best sector's braking points from valid laps and combining the best of several laps, an idea this project also builds on.
+- **[PySide6 / Qt for Python](https://doc.qt.io/qtforpython-6/)** for the interface, and the maintainers of PyInstaller, pytest, ruff and mypy. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Disclaimer
+
+This is an independent, unofficial tool. It only *reads* the telemetry the game publishes; it does
+not modify the game or its files. I have not checked the game's terms or any server's rules about
+telemetry tools in online sessions, so use it at your own risk and check before using it online.
+"Assetto Corsa" is a trademark of its owners and this project is not affiliated with them.
 
 ## License
 
