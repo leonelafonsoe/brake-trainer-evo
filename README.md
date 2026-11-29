@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-informational" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/Platform-Windows-lightgrey" alt="Windows" />
   <img src="https://img.shields.io/badge/PySide6-6.6%2B-blue" alt="PySide6" />
+  <img src="https://github.com/leonelafonsoe/brake-trainer-evo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" />
   <img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue" alt="License" />
 </p>
 
