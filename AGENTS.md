@@ -165,6 +165,7 @@ A change is done when the gates pass, behaviour has a test, `CHANGELOG.md` has a
 - Never do a large unreviewed refactor in a bug-fix change.
 
 <!-- loop:begin -->
+
 ## Loop
 
 The `/loop` workflow (architect → builder → reviewer) uses this profile.
@@ -201,4 +202,5 @@ The `/loop` workflow (architect → builder → reviewer) uses this profile.
   step that the loop cannot perform. The reviewer records it as not run, and the architect asks the
   user for explicit acceptance before merging.
 - **Browser:** `none`.
+
 <!-- loop:end -->
