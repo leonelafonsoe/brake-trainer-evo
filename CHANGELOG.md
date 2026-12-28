@@ -4,6 +4,13 @@ All notable changes to this project. Versions before 0.3 were a single-file scri
 
 ## Unreleased
 
+### Changed
+
+- Dependencies refreshed: 24 transitive packages in `uv.lock` (including `filelock` 4.7.0, which
+  clears the `pip-audit` findings in 4.2.4, and `virtualenv` 21.19.0) and
+  `softprops/action-gh-release` 3.1.1. These are tooling updates with no change to the app's
+  behaviour.
+
 ## 0.8.1 - 2026-11-24
 
 ### Changed
