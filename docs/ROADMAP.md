@@ -4,7 +4,7 @@ This is the single list of pending work. It records the release state, the immed
 ideas that are deliberately deferred or need input from outside the repository. Transient PR state
 is noted with the date it was checked and is removed when handled.
 
-## State (24 November 2026)
+## State (28 December 2026)
 
 - **0.7.0** shipped the race-cut guard, the global pause hotkey, the Windows adapter tests, the
   settings key rename (`SETTINGS_VERSION` 5), the HUD colour constants and the
@@ -23,7 +23,14 @@ is noted with the date it was checked and is removed when handled.
   with its `pre-commit` hook, and `astral-sh/setup-uv` **10.4.0**. The same change adopts the SDK
   0.2.3 spectated-car rule in the adapter. Merge order and evidence:
   [the batch spec](plans/deps-batch-2026-11-22.md).
-- No other pull request is open.
+- **Dependency refresh (checked 28 December 2026):** the lock advances 24 transitive packages
+  (including `filelock` 4.7.0, which clears the 30 `pip-audit` findings on 4.2.4, `virtualenv`
+  21.19.0, `coverage` 7.18.1 and `pyyaml` 6.0.5) and `softprops/action-gh-release` moves to
+  **3.1.1**, superseding #95. The full table and merge order are in
+  [the refresh spec](plans/deps-refresh-2026-12.md).
+- **Dependabot queue (checked 28 December 2026):** five direct-update pull requests are open and
+  merge after this refresh, as-is: #86 (`astral-sh/setup-uv` 10.4.2), #88 (`PySide6` 6.12.1),
+  #92 (`ruff-pre-commit` v0.17.8), #93 (`mypy` 2.5.0) and #94 (`ruff` 0.17.8).
 - Settings schema is **5** (old v4 files were archived on upgrade); learned data is **1**. No
   migration is pending.
 
@@ -41,6 +48,12 @@ The 22 November batch is the same shape and needed no repair: all six pull reque
 before it started. It carries one adaptation — the SDK 0.2.3 spectated-car rule now applies in
 `telemetry.py` — and the merge order plus the `ruff` hook/lock window are in
 [the batch spec](plans/deps-batch-2026-11-22.md).
+
+The 28 December 2026 refresh is lock-only and workflow-only: 24 transitive packages advance in
+`uv.lock` (including `filelock` 4.7.0, clearing the audit failure) and
+`softprops/action-gh-release` moves to 3.1.1, superseding #95. The merge order — this refresh
+first, then the five open direct-update pull requests as-is — is in
+[the refresh spec](plans/deps-refresh-2026-12.md).
 
 Dependabot runs weekly for the `uv`, `github-actions` and `pre-commit` ecosystems; check
 `gh pr list` for what is open. Re-check each pull request before merging: rebasing re-resolves to
