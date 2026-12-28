@@ -188,19 +188,45 @@ The `/loop` workflow (architect → builder → reviewer) uses this profile.
   workflow (`audit`) runs on its own schedule and on pushes that change `uv.lock` or
   `pyproject.toml`, so it may not appear on a pull request at all; it is advisory for merge
   purposes.
-- **Candidate step:** the PR's `windows-build` artifact, downloaded and driven in-game. This is a
-  human step that the loop cannot perform; when it is skipped the report says so.
+- **Candidate step:** the PR's `windows-build` artifact, downloaded and driven in-game on a Windows
+  PC with the game installed. This is a human step that the loop cannot perform.
 - **Merge order:** single repository, so no cross-repository ordering. Merge only after the required
-  checks pass. Nightly then refreshes automatically from `main`; there is no post-merge step. A
-  versioned release is a separate task and is not run as part of a spec.
+  checks pass **and the candidate gate below has been answered by the user**. Nightly then refreshes
+  automatically from `main`; there is no post-merge step. A versioned release is a separate task and
+  is not run as part of a spec.
+
+### Candidate gate (blocking before every merge)
+
+The candidate gate is separate from design sign-off, permission to push or open a PR, and the
+required checks. None of those answers it.
+
+- **Stop after the required checks pass.** The architect asks the user one standalone question that
+  names every PR to be merged (number and commit SHA) and its `windows-build` artifact or run link:
+  "Will you test the candidate in-game, or do you explicitly defer testing to the pre-release
+  candidate from `main`?"
+- **No merge until the user answers that question.** A generic "sign off", "go", or approval given
+  earlier is not an answer to the candidate gate, and silence is not an answer.
+- **Accepted answers are explicit:** (a) "tested in-game at `<commit/artifact>` — pass", or (b)
+  "defer in-game test to pre-release from `main`". Any other reply means stop and ask again.
+- **The gate applies to every PR in the delivery queue, in order.** Dependabot and other queued PRs
+  are not merged automatically after the spec PR; each merge stops at the gate. A waiver or
+  deferral must name the PRs and commits it covers.
+- **No "not applicable" without the user.** A PR that changes shipped behaviour, runtime or bundled
+  dependencies, packaging, or build/publish workflow requires the gate unless the user explicitly
+  waives it by name.
+- **Deferred is not passed.** Record a deferral as deferred (not tested), with the commit SHA(s),
+  in the delivery report and merge record. Do not tag a release until the user confirms the in-game
+  test of the candidate from `main` passed.
+- **Record the outcome** for every merged PR in the delivery report: tested or deferred, who
+  tested, commit SHA, artifact or run link, and result.
 
 ### Deployed environment
 
 - **Access:** `none`. This is a desktop/game build; there is no container, public URL, or browser
   target to inspect.
-- **Candidate step:** the `windows-build` artifact, downloaded and driven in-game. This is a human
-  step that the loop cannot perform. The reviewer records it as not run, and the architect asks the
-  user for explicit acceptance before merging.
+- **Candidate step:** handled by the blocking candidate gate above; the reviewer records it as not
+  run until the user answers, and the architect does not merge on a reviewer PASS or a prior
+  sign-off.
 - **Browser:** `none`.
 
 <!-- loop:end -->
